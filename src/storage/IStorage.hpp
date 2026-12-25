@@ -10,8 +10,8 @@ namespace tsk {
 struct IStorage {
 	virtual ~IStorage() = default;
 
-	virtual std::optional<std::vector<tsk::Task>> load();
-	virtual void save();
+	virtual std::optional<std::vector<Task>> load() = 0;
+	virtual void save(const std::vector<Task>& tasks) = 0;
 };
 
 }
