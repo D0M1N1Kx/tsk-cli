@@ -79,13 +79,12 @@ namespace tsk {
 			item["tags"] = tasks[i].tags;
 
 			if (tasks[i].due_date.has_value()) {
-				std::string due = std::format(
-						"{}-{}-{}", 
-						tasks[i].due_date.value().year(), 
-						tasks[i].due_date.value().month(), 
-						tasks[i].due_date.value().day());
+				const auto due = tasks[i].due_date.value();
+				const int year = static_cast<int>(due.year());
+				const unsigned month = static_cast<unsigned>(due.month());
+				const unsigned day = static_cast<unsigned>(due.day());
 
-				item["dueDate"] = due;
+				item["dueDate"] = std::format("{:04d}-{:02d}-{:02d}", year, month, day);
 			} else {
 				item["dueDate"] = nullptr;
 			}
@@ -96,5 +95,6 @@ namespace tsk {
 		}
 
 		outf << root.dump(2) << '\n';
+		outf.flush();
 	}
 }
