@@ -3,9 +3,11 @@
 
 #include <chrono>
 #include <cstddef>
+#include <filesystem>
 #include <format>
 #include <fstream>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -48,12 +50,23 @@ namespace tsk {
 	}
 
 	void JsonStorage::save(const std::vector<Task>& tasks) {
-		std::ofstream outf{file_path_};
+		std::error_code ec;
+		const auto parent = file_path_.parent_path();
 
-		if (!outf) return;
+		if (!parent.empty() && !std::filesystem::exists(parent)) {
+			if (!std::filesystem::create_directories(parent, ec)) {
+				throw std::runtime_error(
+						"Failed to create directory (" + parent.string() + "): " + ec.message()
+				);
+			}
+		}
+
+		std::ofstream outf{file_path_};
+		if (!outf)
+			throw std::runtime_error("Failed to open file to write: " + file_path_.string());
 
 		uint64_t nextId = 0;
-		for (uint64_t i = 0; i < tasks.size(); i++) {
+		for (size_t i = 0; i < tasks.size(); i++) {
 			if (tasks[i].id > nextId)
 				nextId = tasks[i].id;
 		}
@@ -96,5 +109,8 @@ namespace tsk {
 
 		outf << root.dump(2) << '\n';
 		outf.flush();
+
+		if (!outf.good())
+			throw std::runtime_error("An error occurred while writing JSON: " + file_path_.string());
 	}
 }
