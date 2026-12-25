@@ -48,8 +48,6 @@ namespace tsk {
 	}
 
 	void JsonStorage::save(const std::vector<Task>& tasks) {
-		if (tasks.size() == 0) return;
-
 		std::ofstream outf{file_path_};
 
 		if (!outf) return;
@@ -61,7 +59,7 @@ namespace tsk {
 		}
 
 		json root = json::object();
-		root["nextId"] = nextId;
+		root["nextId"] = nextId + 1;
 		root["items"] = json::array();
 
 		for (size_t i = 0; i < tasks.size(); i++) {
@@ -69,7 +67,13 @@ namespace tsk {
 
 			item["id"] = tasks[i].id;
 			item["title"] = tasks[i].title;
-			item["description"] = tasks[i].description;
+
+			if (tasks[i].description.has_value()) {
+				item["description"] = tasks[i].description.value();
+			} else {
+				item["description"] = nullptr;
+			}
+
 			item["completed"] = tasks[i].completed;
 			item["priority"] = to_string(tasks[i].priority);
 			item["tags"] = tasks[i].tags;
@@ -77,9 +81,9 @@ namespace tsk {
 			if (tasks[i].due_date.has_value()) {
 				std::string due = std::format(
 						"{}-{}-{}", 
-						tasks[i].due_date->year(), 
-						tasks[i].due_date->month(), 
-						tasks[i].due_date->day());
+						tasks[i].due_date.value().year(), 
+						tasks[i].due_date.value().month(), 
+						tasks[i].due_date.value().day());
 
 				item["dueDate"] = due;
 			} else {
@@ -91,6 +95,6 @@ namespace tsk {
 			root["items"].push_back(item);
 		}
 
-		outf << root.dump();
+		outf << root.dump(2) << '\n';
 	}
 }
