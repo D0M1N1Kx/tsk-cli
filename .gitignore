@@ -1,0 +1,12 @@
+build/
+out/
+*.o
+*.obj
+*.a
+*.so
+*.exe
+compile_commands.json
+.vscode/
+.idea/
+*.swp
+*~
