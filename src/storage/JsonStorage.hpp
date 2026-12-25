@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include <filesystem>
 #include <optional>
 #include <vector>
@@ -15,6 +17,7 @@ struct JsonStorage : IStorage {
 	void save(const std::vector<Task>& tasks) override;
 private:
 	std::filesystem::path file_path_;
+	uint64_t next_id_;
 };
 
 }

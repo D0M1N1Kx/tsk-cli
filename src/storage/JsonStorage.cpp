@@ -28,6 +28,15 @@ namespace tsk {
 		}
 	}
 
+	Priority parse_priority(std::string s) {
+		if (s == "low")
+			return Priority::LOW;
+		else if (s == "high")
+			return Priority::HIGH;
+		else
+			return Priority::MEDIUM;
+	}
+
 	std::string format_timestamp(std::chrono::system_clock::time_point tp) {
 		const auto secs = std::chrono::floor<std::chrono::seconds>(tp);
 		return std::format("{:%Y-%m-%dT%H:%M:%SZ}", secs);
@@ -45,8 +54,67 @@ namespace tsk {
 		return tp;
 	}
 
+	std::optional<std::chrono::year_month_day> parse_due_date(std::string_view s) {
+		std::istringstream iss{std::string{s}};
+		std::chrono::year_month_day due{};
+		iss >> std::chrono::parse("%F", due);
+
+		if (iss.fail() || !due.ok())
+			return std::nullopt;
+
+		return due;
+	}
+
 	std::optional<std::vector<Task>> JsonStorage::load() {
-		return std::nullopt;
+		std::ifstream inf{file_path_};
+
+		if (!inf.is_open())
+			throw std::runtime_error("Failed to open file: " + file_path_.string());
+
+		json root = json::parse(inf);
+
+		if (!root.contains("items") && !root["items"].is_array())
+			return std::nullopt;
+
+		next_id_ = root["nextId"].get<uint64_t>();
+		
+		std::vector<Task> tasks{};
+		for (size_t i = 0; i < root["items"].size(); i++) {
+			const auto& item = root["items"].at(i);
+
+			std::optional<std::string> description = std::nullopt;
+			if (item.contains("description") && !item["description"].is_null()) {
+				description = item["description"].get<std::string>();
+			}
+
+			std::vector<std::string> tags;
+			if (item.contains("tags") && item["tags"].is_array()) {
+				tags = item["tags"].get<std::vector<std::string>>();
+			}
+
+			auto created_at = parse_timestamp(item.at("createdAt").get<std::string>());
+			if (!created_at.has_value())
+				throw std::runtime_error("Failed to parse date: " + item.at("createdAt").get<std::string>());
+			
+			auto due_date = parse_due_date(item.at("dueDate").get<std::string>());
+			if (!due_date.has_value())
+				throw std::runtime_error("Failed to parse date: " + item.at("dueDate").get<std::string>());
+
+			Task task {
+				.id = item.at("id").get<uint64_t>(),
+				.title = item.at("title").get<std::string>(),
+				.description = description.value(),
+				.completed = item.at("completed").get<bool>(),
+				.priority = parse_priority(item.at("priority").get<std::string>()),
+				.tags = tags,
+				.due_date = std::nullopt,
+				.created_at = created_at.value()
+			};
+
+			tasks.push_back(task);
+		}
+
+		return tasks;
 	}
 
 	void JsonStorage::save(const std::vector<Task>& tasks) {
