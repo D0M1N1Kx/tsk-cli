@@ -76,7 +76,10 @@ namespace tsk {
 		if (!root.contains("items") && !root["items"].is_array())
 			return std::nullopt;
 
-		next_id_ = root["nextId"].get<uint64_t>();
+		if (root.contains("nextId") && root["nextId"].is_number_unsigned())
+			next_id_ = root["nextId"].get<uint64_t>();
+		else
+			next_id_ = 1;
 		
 		std::vector<Task> tasks{};
 		for (size_t i = 0; i < root["items"].size(); i++) {
@@ -96,18 +99,25 @@ namespace tsk {
 			if (!created_at.has_value())
 				throw std::runtime_error("Failed to parse date: " + item.at("createdAt").get<std::string>());
 			
-			auto due_date = parse_due_date(item.at("dueDate").get<std::string>());
-			if (!due_date.has_value())
-				throw std::runtime_error("Failed to parse date: " + item.at("dueDate").get<std::string>());
+			std::optional<std::chrono::year_month_day> due_date = std::nullopt;
+			if (item.contains("dueDate") && !item["dueDate"].is_null()) {
+				if (!item["dueDate"].is_string())
+					throw std::runtime_error("Invalid dueDate type in JSON");
+
+				const std::string due_str = item["dueDate"].get<std::string>();
+				due_date = parse_due_date(due_str);
+				if (!due_date.has_value())
+					throw std::runtime_error("Failed to parse date: " + due_str);
+			}
 
 			Task task {
 				.id = item.at("id").get<uint64_t>(),
 				.title = item.at("title").get<std::string>(),
-				.description = description.value(),
+				.description = description,
 				.completed = item.at("completed").get<bool>(),
 				.priority = parse_priority(item.at("priority").get<std::string>()),
 				.tags = tags,
-				.due_date = std::nullopt,
+				.due_date = due_date,
 				.created_at = created_at.value()
 			};
 
