@@ -1,6 +1,10 @@
+#include <cctype>
+
 #include <chrono>
 #include <memory>
+#include <optional>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -16,6 +20,14 @@ namespace tsk {
 			if (auto loaded = storage_->load(); loaded.has_value())
 				tasks_ = std::move(*loaded);
 		};
+
+	std::string to_lower(std::string_view text) {
+		std::string out{text};
+		for (char& ch : out) {
+			ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+		}
+		return out;
+	}
 
 	Task TaskManager::add(std::string title, TaskFields fields) {
 		if (title.length() <= 0)
@@ -79,6 +91,43 @@ namespace tsk {
 
 			tasks.push_back(tasks_[i]);
 		}
+
+		return tasks;
+	}
+
+	std::vector<Task> TaskManager::search(const SearchTasksOptions &options) const {
+		if (!options.title.has_value() && !options.description.has_value())
+			throw std::invalid_argument("There must be a title or description for the search.");
+
+		std::optional<std::string> title_needle;
+		if (options.title.has_value() && !options.title->empty())
+			title_needle = to_lower(*options.title);
+
+		std::optional<std::string> desc_needle;
+		if (options.description.has_value() && !options.description->empty())
+			desc_needle = to_lower(*options.description);
+
+		std::vector<Task> tasks{};
+		for (const auto& task : tasks_) {
+			bool matches = false;
+
+			if (title_needle.has_value()) {
+				const std::string lower_title = to_lower(task.title);
+				if (lower_title.find(*title_needle) != std::string::npos)
+					matches = true;
+			}
+
+			if (!matches && desc_needle.has_value() && task.description.has_value()) {
+				const std::string lower_desc = to_lower(*task.description);
+				if (lower_desc.find(*desc_needle) != std::string::npos)
+					matches = true;
+			}
+
+			if (matches) {
+				tasks.push_back(task);
+			}
+		}
+		
 
 		return tasks;
 	}
