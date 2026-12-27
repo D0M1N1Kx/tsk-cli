@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include <chrono>
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string_view>
@@ -44,6 +45,8 @@ public:
 	void done(uint64_t id);
 	void undo(uint64_t id);
 	Task edit(uint64_t id, TaskFields fields = {});
+	void remove(uint64_t id);
+	std::size_t clear();
 private:
 	std::unique_ptr<IStorage> storage_;
 	std::vector<Task> tasks_;
