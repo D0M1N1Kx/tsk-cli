@@ -2,6 +2,7 @@
 #include <memory>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 #include "TaskManager.hpp"
 
@@ -37,5 +38,48 @@ namespace tsk {
 		storage_->save(tasks_);
 
 		return t;
+	}
+
+	std::vector<Task> TaskManager::list(FilterTasksOptions options) const {
+		std::vector<Task> tasks{};
+
+		for (size_t i = 0; i < tasks_.size(); i++) {
+			if (!options.all && tasks_[i].completed)
+				continue;
+
+			if (options.priority.has_value() && tasks_[i].priority != *options.priority)
+				continue;
+
+			if (options.due_date.has_value() && tasks_[i].due_date != options.due_date)
+				continue;
+
+			if (options.created_at.has_value() && tasks_[i].created_at != *options.created_at)
+				continue;
+
+			if (!options.tags.empty()) {
+				bool missing_tag = false;
+
+				for (size_t j = 0; j < options.tags.size(); j++) {
+					bool found = false;
+					for (size_t k = 0; k < tasks_[i].tags.size(); k++) {
+						if (tasks_[i].tags[k] == options.tags[j]) {
+							found = true;
+							break;
+						}
+					}
+
+					if (!found) {
+						missing_tag = true;
+						break;
+					}
+				}
+
+				if (missing_tag) continue;
+			}
+
+			tasks.push_back(tasks_[i]);
+		}
+
+		return tasks;
 	}
 }
