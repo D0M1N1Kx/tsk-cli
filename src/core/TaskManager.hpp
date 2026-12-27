@@ -3,6 +3,7 @@
 #include <chrono>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 #include "Task.hpp"
@@ -26,6 +27,10 @@ struct FilterTasksOptions {
 	std::optional<std::chrono::system_clock::time_point> created_at = std::nullopt;
 };
 
+struct SearchTasksOptions {
+	std::optional<std::string_view> title = std::nullopt;
+	std::optional<std::string_view> description = std::nullopt;
+};
 class TaskManager 
 {
 public:
@@ -33,6 +38,7 @@ public:
 
 	Task add_task(std::string title, AddTaskOptions options = {});
 	std::vector<Task> list(FilterTasksOptions options = {}) const;
+	std::vector<Task> search(const SearchTasksOptions& options) const;
 private:
 	std::unique_ptr<IStorage> storage_;
 	std::vector<Task> tasks_;
