@@ -156,8 +156,38 @@ namespace tsk {
 		throw std::out_of_range("Task not found.");
 	}
 
-	Task TaskManager::edit(uint64_t id, TaskFields fields) {
-		
+	Task TaskManager::edit(uint64_t id, EditFields fields) {
+		for (size_t i = 0; i < tasks_.size(); i++) {
+			if (id != tasks_[i].id) continue;
+			
+			if (fields.title.has_value()) {
+				if (fields.title.value().empty())
+					throw std::invalid_argument("Title must be 1 character long.");
+
+				tasks_[i].title = fields.title.value();
+			}
+
+			if (fields.description.has_value()) {
+				tasks_[i].description = fields.description.value();
+			}
+
+			if (fields.priority.has_value())
+				tasks_[i].priority = fields.priority.value();
+
+			if (fields.tags.has_value()) {
+				tasks_[i].tags = *fields.tags;
+			}
+
+			if (fields.due_date.has_value()) {
+				tasks_[i].due_date = fields.due_date.value();
+			}
+
+			storage_->save(tasks_);
+
+			return tasks_[i];
+		}
+
+		throw std::out_of_range("Task not found.");
 	}
 
 	void TaskManager::remove(uint64_t id) {
