@@ -131,4 +131,28 @@ namespace tsk {
 
 		return tasks;
 	}
+
+	void TaskManager::done(uint64_t id) {
+		for (size_t i = 0; i < tasks_.size(); i++) {
+			if (id != tasks_[i].id) continue;
+
+			tasks_[i].completed = true;
+			storage_->save(tasks_);
+			return;
+		}
+
+		throw std::out_of_range("Task not found.");
+	}
+
+	void TaskManager::undo(uint64_t id) {
+		for (size_t i = 0; i < tasks_.size(); i++) {
+			if (id != tasks_[i].id) continue;
+
+			tasks_[i].completed = false;
+			storage_->save(tasks_);
+			return;
+		}
+
+		throw std::out_of_range("Task not found.");
+	}
 }
