@@ -155,4 +155,20 @@ namespace tsk {
 
 		throw std::out_of_range("Task not found.");
 	}
+
+	Task TaskManager::edit(uint64_t id, TaskFields fields) {
+		
+	}
+
+	void TaskManager::remove(uint64_t id) {
+		for (size_t i = 0; i < tasks_.size(); i++) {
+			if (id != tasks_[i].id) continue;
+
+			tasks_.erase(tasks_.begin() + i);
+			storage_->save(tasks_);
+			return;
+		}
+
+		throw std::out_of_range("Task not found.");
+	}
 }
