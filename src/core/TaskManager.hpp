@@ -14,7 +14,7 @@
 
 namespace tsk {
 
-struct AddTaskOptions {
+struct TaskFields {
 	std::optional<std::string> description{std::nullopt};
 	Priority priority = Priority::MEDIUM;
 	std::vector<std::string> tags{};
@@ -38,11 +38,12 @@ class TaskManager
 public:
 	TaskManager(std::unique_ptr<IStorage> storage);
 
-	Task add_task(std::string title, AddTaskOptions options = {});
+	Task add_task(std::string title, TaskFields fields = {});
 	std::vector<Task> list(FilterTasksOptions options = {}) const;
 	std::vector<Task> search(const SearchTasksOptions& options) const;
 	void done(uint64_t id);
 	void undo(uint64_t id);
+	Task edit(uint64_t id, TaskFields fields = {});
 private:
 	std::unique_ptr<IStorage> storage_;
 	std::vector<Task> tasks_;
