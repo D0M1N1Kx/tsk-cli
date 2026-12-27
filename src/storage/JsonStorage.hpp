@@ -15,9 +15,10 @@ struct JsonStorage : IStorage {
 
 	std::optional<std::vector<Task>> load() override;
 	void save(const std::vector<Task>& tasks) override;
+	uint64_t nextId() override;
 private:
 	std::filesystem::path file_path_;
-	uint64_t next_id_;
+	uint64_t next_id_{1};
 };
 
 }

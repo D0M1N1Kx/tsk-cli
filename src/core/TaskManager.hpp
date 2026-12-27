@@ -34,12 +34,12 @@ struct SearchTasksOptions {
 	std::optional<std::string_view> title = std::nullopt;
 	std::optional<std::string_view> description = std::nullopt;
 };
-class TaskManager 
+class TaskManager
 {
 public:
 	TaskManager(std::unique_ptr<IStorage> storage);
 
-	Task add_task(std::string title, TaskFields fields = {});
+	Task add(std::string title, TaskFields fields = {});
 	std::vector<Task> list(FilterTasksOptions options = {}) const;
 	std::vector<Task> search(const SearchTasksOptions& options) const;
 	void done(uint64_t id);

@@ -73,7 +73,7 @@ namespace tsk {
 
 		json root = json::parse(inf);
 
-		if (!root.contains("items") && !root["items"].is_array())
+		if (!root.contains("items") || !root["items"].is_array())
 			return std::nullopt;
 
 		if (root.contains("nextId") && root["nextId"].is_number_unsigned())
@@ -190,5 +190,11 @@ namespace tsk {
 
 		if (!outf.good())
 			throw std::runtime_error("An error occurred while writing JSON: " + file_path_.string());
+
+		next_id_ = nextId + 1;
+	}
+
+	uint64_t JsonStorage::nextId() {
+		return next_id_;
 	}
 }
