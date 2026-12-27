@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include <chrono>
 #include <memory>
 #include <optional>
@@ -39,6 +41,8 @@ public:
 	Task add_task(std::string title, AddTaskOptions options = {});
 	std::vector<Task> list(FilterTasksOptions options = {}) const;
 	std::vector<Task> search(const SearchTasksOptions& options) const;
+	void done(uint64_t id);
+	void undo(uint64_t id);
 private:
 	std::unique_ptr<IStorage> storage_;
 	std::vector<Task> tasks_;
