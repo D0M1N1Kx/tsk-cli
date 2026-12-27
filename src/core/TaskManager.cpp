@@ -201,4 +201,19 @@ namespace tsk {
 
 		throw std::out_of_range("Task not found.");
 	}
+
+	size_t TaskManager::clear() {
+		size_t erased{0};
+		for (size_t i = 0; i < tasks_.size(); i++) {
+			if (!tasks_[i].completed) continue;
+
+			tasks_.erase(tasks_.begin() + i);
+			erased++;
+			i--;
+		}
+
+		if (erased > 0) storage_->save(tasks_);
+
+		return erased;
+	}
 }
