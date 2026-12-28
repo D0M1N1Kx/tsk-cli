@@ -24,6 +24,7 @@ struct ParsedCommand {
 	CommandType type{CommandType::Help};
 	std::uint64_t id{0};
 	std::string title;
+	bool clear_done;
 	TaskFields add_fields;
 	EditFields edit_fields;
 	FilterTasksOptions filter_options;

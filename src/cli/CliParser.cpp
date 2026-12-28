@@ -212,6 +212,12 @@ namespace {
 			}
 		} else if (subcmd == "clear") {
 			cmd.type = CommandType::Clear;
+			if (argc < 3) {
+				cmd.clear_done = false;
+			} else if (argv[2] == std::string{"--done"}) {
+				cmd.clear_done = true;
+			}
+			return cmd;
 		} else {
 			throw std::invalid_argument("Unknown command: " + std::string{subcmd});
 		}
