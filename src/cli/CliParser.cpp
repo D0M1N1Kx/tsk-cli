@@ -6,6 +6,24 @@
 
 
 namespace tsk {
+namespace {
+	void parse_add_flags(int argc, char** argv, int start_index, TaskFields& out) {
+
+	}
+
+	void parse_edit_flags(int argc, char** argv, int start_index, EditFields& out) {
+
+	}
+
+	void parse_filter_flags(int argc, char** argv, int start_index, FilterTasksOptions& out) {
+
+	}
+
+	void parse_search_flags(int argc, char** argv, int start_index, SearchTasksOptions& out) {
+
+	}
+}
+
 	ParsedCommand CliParser::parse(int argc, char **argv) {
 		ParsedCommand cmd{};
 		if (argc <= 1) {
