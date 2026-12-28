@@ -1,5 +1,6 @@
 #include <chrono>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -32,7 +33,7 @@ namespace {
 		std::istringstream iss{std::string{s}};
 		std::chrono::system_clock::time_point tp{};
 
-		iss >> std::chrono::parse("%Y-%m-%d%T%H:%M:%SZ", tp);
+		iss >> std::chrono::parse("%Y-%m-%dT%H:%M:%SZ", tp);
 		if (iss.fail()) {
 			return std::nullopt;
 		}
@@ -88,6 +89,9 @@ namespace {
 			} else if (arg == "--due") {
 				out.due_date = parse_due_date(require_value(argc, argv, i, arg));
 			} else if (arg == "--tag") {
+				if (!out.tags.has_value()) {
+					out.tags.emplace();
+				}
 				out.tags->push_back(std::string{require_value(argc, argv, i, arg)});
 				
 				while(i + 1 < argc && !std::string_view{argv[i + 1]}.starts_with("--")) {
@@ -200,22 +204,24 @@ namespace {
 			}
 			parse_edit_flags(argc, argv, 3, cmd.edit_fields);
 			return cmd;
-		} else if (subcmd == "rm") {
+		} else if (subcmd == "rm" || subcmd == "remove") {
 			cmd.type = CommandType::Remove;
 			if (argc < 3) {
-				throw std::invalid_argument("Expected: remove <id>");
-				cmd.id = std::stoull(argv[2]);
-				if (cmd.id <= 0) {
-					throw std::invalid_argument("Invalid id");
-				}
-				return cmd;
+				throw std::invalid_argument("Expected: remove <id>");	
 			}
+			cmd.id = std::stoull(argv[2]);
+			if (cmd.id <= 0) {
+				throw std::invalid_argument("Invalid id");
+			}
+			return cmd;
 		} else if (subcmd == "clear") {
 			cmd.type = CommandType::Clear;
-			if (argc < 3) {
+			if (argc == 2) {
 				cmd.clear_done = false;
-			} else if (argv[2] == std::string{"--done"}) {
+			} else if (argc == 3 && std::string_view{argv[2]} == "--done") {
 				cmd.clear_done = true;
+			} else {
+				throw std::invalid_argument("Expected: clear [--done]");
 			}
 			return cmd;
 		} else {
