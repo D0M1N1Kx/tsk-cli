@@ -126,7 +126,17 @@ namespace {
 	}
 
 	void parse_search_flags(int argc, char** argv, int start_index, SearchTasksOptions& out) {
+		for (int i = start_index; i < argc; i++) {
+			const std::string_view arg{argv[i]};
 
+			if (arg == "--title") {
+				out.title = std::string{require_value(argc, argv, i, arg)};
+			} else if (arg == "--desc" || arg == "--description") {
+				out.description = std::string{require_value(argc, argv, i, arg)};
+			} else {
+				throw std::invalid_argument("Unknown option: " + std::string{arg});
+			}
+		}
 	}
 }
 
