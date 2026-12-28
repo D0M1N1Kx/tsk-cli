@@ -31,7 +31,7 @@ struct ParsedCommand {
 };
 
 struct CliParser {
-	ParsedCommand parse(int argc, char* argv[]) const;
+	static ParsedCommand parse(int argc, char* argv[]);
 };
 
 }
