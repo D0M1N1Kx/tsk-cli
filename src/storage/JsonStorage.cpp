@@ -68,6 +68,11 @@ namespace tsk {
 	}
 
 	std::optional<std::vector<Task>> JsonStorage::load() {
+		if (!std::filesystem::exists(file_path_)) {
+			next_id_ = 1;
+			return std::nullopt;
+		}
+
 		std::ifstream inf{file_path_};
 
 		if (!inf.is_open())

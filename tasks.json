@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "completed": false,
+      "createdAt": "2026-12-28T18:37:33Z",
+      "description": "adsasdasd",
+      "dueDate": null,
+      "id": 1,
+      "priority": "medium",
+      "tags": [
+        "work",
+        "asd"
+      ],
+      "title": "asd asd"
+    },
+    {
+      "completed": false,
+      "createdAt": "2026-12-28T18:41:45Z",
+      "description": "asdasdasdsa",
+      "dueDate": null,
+      "id": 2,
+      "priority": "medium",
+      "tags": [],
+      "title": "asdsad"
+    }
+  ],
+  "nextId": 3
+}
