@@ -30,4 +30,8 @@ struct ParsedCommand {
 	SearchTasksOptions search_options;
 };
 
+struct CliParser {
+	ParsedCommand parse(int argc, char* argv[]) const;
+};
+
 }
