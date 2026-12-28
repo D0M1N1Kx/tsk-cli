@@ -67,7 +67,12 @@ namespace {
 					out.tags.push_back(std::string{argv[i]});
 				}
 			} else if (arg == "--due") {
-				out.due_date = parse_due_date(require_value(argc, argv, i, arg));
+				const auto raw_due = require_value(argc, argv, i, arg);
+				const auto parsed_due = parse_due_date(raw_due);
+				if (!parsed_due.has_value()) {
+					throw std::invalid_argument("Invalid due date (expected YYYY-MM-DD)");
+				}
+				out.due_date = parsed_due;
 			} else if (arg == "--prio" || arg == "--priority") {
 				out.priority = parse_priority(require_value(argc, argv, i, arg));
 			} else {
@@ -87,7 +92,12 @@ namespace {
 			} else if (arg == "--prio" || arg == "--priority") {
 				out.priority = parse_priority(require_value(argc, argv, i, arg));
 			} else if (arg == "--due") {
-				out.due_date = parse_due_date(require_value(argc, argv, i, arg));
+				const auto raw_due = require_value(argc, argv, i, arg);
+				const auto parsed_due = parse_due_date(raw_due);
+				if (!parsed_due.has_value()) {
+					throw std::invalid_argument("Invalid due date (expected YYYY-MM-DD)");
+				}
+				out.due_date = parsed_due;
 			} else if (arg == "--tag") {
 				if (!out.tags.has_value()) {
 					out.tags.emplace();
