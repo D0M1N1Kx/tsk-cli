@@ -38,7 +38,7 @@ struct SearchTasksOptions {
 struct EditFields {
 	std::optional<std::string> title{std::nullopt};
 	std::optional<std::string> description{std::nullopt};
-	std::optional<Priority> priority = Priority::MEDIUM;
+	std::optional<Priority> priority{std::nullopt};
 	std::optional<std::vector<std::string>> tags{};
 	std::optional<std::chrono::year_month_day> due_date{std::nullopt};
 };
