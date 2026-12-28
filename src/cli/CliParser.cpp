@@ -1,3 +1,5 @@
+#include <chrono>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -7,8 +9,70 @@
 
 namespace tsk {
 namespace {
-	void parse_add_flags(int argc, char** argv, int start_index, TaskFields& out) {
+	std::string_view require_value(int argc, char** argv, int& i, std::string_view flag) {
+		if (i + 1 >= argc) {
+			throw std::invalid_argument("Missing value for flag: " + std::string{flag});
+		}
+		i++;
+		return argv[i];
+	}
 
+	Priority parse_priority(std::string_view s) {
+		if (s == "low") {
+			return Priority::LOW;
+		} else if (s == "medium") {
+			return Priority::MEDIUM;
+		} else if (s == "high") {
+			return Priority::HIGH;
+		}
+		throw std::invalid_argument("Invalid priority: " + std::string{s});
+	}
+
+	std::optional<std::chrono::system_clock::time_point> parse_timestamp(std::string_view s) {
+		std::istringstream iss{std::string{s}};
+		std::chrono::system_clock::time_point tp{};
+
+		iss >> std::chrono::parse("%Y-%m-%d%T%H:%M:%SZ", tp);
+		if (iss.fail()) {
+			return std::nullopt;
+		}
+
+		return tp;
+	}
+
+	std::optional<std::chrono::year_month_day> parse_due_date(std::string_view s) {
+		std::istringstream iss{std::string{s}};
+		std::chrono::year_month_day ymd{};
+
+		iss >> std::chrono::parse("%Y-%m-%d", ymd);
+		if (iss.fail() || !ymd.ok()) {
+			return std::nullopt;
+		}
+
+		return ymd;
+	}
+
+	void parse_add_flags(int argc, char** argv, int start_index, TaskFields& out) {
+		for (int i = start_index; i < argc; i++) {
+			const std::string_view arg = argv[i];
+
+			if (arg == "--desc") {
+				out.description = std::string{require_value(argc, argv, i, arg)};
+			} else if (arg == "--tag") {
+				out.tags.push_back(std::string{require_value(argc, argv, i, arg)});
+
+				while (i + 1 < argc && !std::string_view{argv[i + 1]}.starts_with("--")) {
+					i++;
+					out.tags.push_back(std::string{argv[i]});
+				}
+			} else if (arg == "--due") {
+				out.due_date = parse_due_date(require_value(argc, argv, i, arg));
+			} else if (arg == "--prio" || arg == "--priority") {
+				out.priority = parse_priority(require_value(argc, argv, i, arg));
+			} else {
+				throw std::invalid_argument("Unknown option: " + std::string{arg});
+			}
+		}
 	}
 
 	void parse_edit_flags(int argc, char** argv, int start_index, EditFields& out) {
