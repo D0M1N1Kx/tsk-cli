@@ -94,12 +94,35 @@ namespace {
 					i++;
 					out.tags->push_back(std::string{argv[i]});
 				}
+			} else {
+				throw std::invalid_argument("Unknown option: " + std::string{arg});
 			}
 		}
 	}
 
 	void parse_filter_flags(int argc, char** argv, int start_index, FilterTasksOptions& out) {
+		for (int i = start_index; i < argc; i++) {
+			const std::string_view arg = argv[i];
 
+			if (arg == "--all") {
+				out.all = true;
+			} else if (arg == "--tag") {
+				out.tags.push_back(std::string{require_value(argc, argv, i, arg)});
+
+				while (i + 1 < argc && !std::string_view{argv[i + 1]}.starts_with("--")) {
+					i++;
+					out.tags.push_back(std::string{argv[i]});
+				}
+			} else if (arg == "--due") {
+				out.due_date = parse_due_date(require_value(argc, argv, i, arg));
+			} else if (arg == "--created") {
+				out.created_at = parse_timestamp(require_value(argc, argv, i, arg));
+			} else if (arg == "--prio" || arg == "--priority") {
+				out.priority = parse_priority(require_value(argc, argv, i, arg));
+			} else {
+				throw std::invalid_argument("Unknown option: " + std::string{arg});
+			}
+		}
 	}
 
 	void parse_search_flags(int argc, char** argv, int start_index, SearchTasksOptions& out) {
