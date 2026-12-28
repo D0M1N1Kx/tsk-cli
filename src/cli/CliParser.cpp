@@ -37,12 +37,22 @@ namespace {
 				throw std::invalid_argument("Expected: add <title> [options]");
 			}
 			cmd.title = argv[2];
-			// TODO: parse_add_flags
+			parse_add_flags(argc, argv, 3, cmd.add_fields);
 			return cmd;
 		} else if (subcmd == "list") {
 			cmd.type = CommandType::List;
+			if (argc < 3) {
+				throw std::invalid_argument("Expected: list [options]");
+			}
+			parse_filter_flags(argc, argv, 2, cmd.filter_options);
+			return cmd;
 		} else if (subcmd == "search") {
 			cmd.type = CommandType::Search;
+			if (argc < 3) {
+				throw std::invalid_argument("Expected: search [options]");
+			}
+			parse_search_flags(argc, argv, 2, cmd.search_options);
+			return cmd;
 		} else if (subcmd == "done") {
 			cmd.type = CommandType::Done;
 			if (argc < 3) {
@@ -72,7 +82,7 @@ namespace {
 			if (cmd.id <= 0) {
 				throw std::invalid_argument("Invalid id");
 			}
-			//TODO: parse_add_flags
+			parse_edit_flags(argc, argv, 3, cmd.edit_fields);
 			return cmd;
 		} else if (subcmd == "rm") {
 			cmd.type = CommandType::Remove;
