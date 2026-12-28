@@ -14,6 +14,7 @@ add_executable(tsk
 	src/storage/JsonStorage.cpp
 	src/core/TaskManager.cpp
 	src/cli/CliParser.cpp
+	src/cli/Renderer.cpp
 )
 
 target_compile_features(tsk PRIVATE cxx_std_20)
