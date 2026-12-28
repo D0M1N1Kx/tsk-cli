@@ -56,7 +56,7 @@ namespace {
 		for (int i = start_index; i < argc; i++) {
 			const std::string_view arg = argv[i];
 
-			if (arg == "--desc") {
+			if (arg == "--desc" || arg == "--description") {
 				out.description = std::string{require_value(argc, argv, i, arg)};
 			} else if (arg == "--tag") {
 				out.tags.push_back(std::string{require_value(argc, argv, i, arg)});
@@ -76,7 +76,26 @@ namespace {
 	}
 
 	void parse_edit_flags(int argc, char** argv, int start_index, EditFields& out) {
+		for (int i = start_index; i < argc; i++) {
+			const std::string_view arg = argv[i];
 
+			if (arg == "--title") {
+				out.title = std::string{require_value(argc, argv, i, arg)};
+			} else if (arg == "--desc" || arg == "--description") {
+				out.description = std::string{require_value(argc, argv, i, arg)};
+			} else if (arg == "--prio" || arg == "--priority") {
+				out.priority = parse_priority(require_value(argc, argv, i, arg));
+			} else if (arg == "--due") {
+				out.due_date = parse_due_date(require_value(argc, argv, i, arg));
+			} else if (arg == "--tag") {
+				out.tags->push_back(std::string{require_value(argc, argv, i, arg)});
+				
+				while(i + 1 < argc && !std::string_view{argv[i + 1]}.starts_with("--")) {
+					i++;
+					out.tags->push_back(std::string{argv[i]});
+				}
+			}
+		}
 	}
 
 	void parse_filter_flags(int argc, char** argv, int start_index, FilterTasksOptions& out) {
