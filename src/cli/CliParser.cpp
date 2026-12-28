@@ -227,6 +227,9 @@ namespace {
 		} else if (subcmd == "clear") {
 			cmd.type = CommandType::Clear;
 			return cmd;
+		} else if (subcmd == "help") {
+			cmd.type = CommandType::Help;
+			return cmd;
 		} else {
 			throw std::invalid_argument("Unknown command: " + std::string{subcmd});
 		}
