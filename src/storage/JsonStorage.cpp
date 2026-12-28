@@ -26,6 +26,8 @@ namespace tsk {
 			case tsk::Priority::MEDIUM: return "medium";
 			case tsk::Priority::HIGH: return "high";
 		}
+
+		return "medium";
 	}
 
 	Priority parse_priority(std::string s) {

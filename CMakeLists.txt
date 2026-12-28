@@ -12,6 +12,8 @@ FetchContent_MakeAvailable(json)
 add_executable(tsk 
 	src/main.cpp
 	src/storage/JsonStorage.cpp
+	src/core/TaskManager.cpp
+	src/cli/CliParser.cpp
 )
 
 target_compile_features(tsk PRIVATE cxx_std_20)

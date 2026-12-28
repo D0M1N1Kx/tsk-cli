@@ -216,13 +216,6 @@ namespace {
 			return cmd;
 		} else if (subcmd == "clear") {
 			cmd.type = CommandType::Clear;
-			if (argc == 2) {
-				cmd.clear_done = false;
-			} else if (argc == 3 && std::string_view{argv[2]} == "--done") {
-				cmd.clear_done = true;
-			} else {
-				throw std::invalid_argument("Expected: clear [--done]");
-			}
 			return cmd;
 		} else {
 			throw std::invalid_argument("Unknown command: " + std::string{subcmd});
